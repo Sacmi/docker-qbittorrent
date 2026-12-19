@@ -1,21 +1,18 @@
 ---
 
 # project information
-project_name: qbittorrent
-project_url: "https://www.qbittorrent.org/"
+project_name: qbittorrent-enhanced
+project_url: "https://github.com/c0re100/qBittorrent-Enhanced-Edition"
 project_logo: "https://github.com/linuxserver/docker-templates/raw/master/linuxserver.io/img/qbittorrent-icon.png"
-project_blurb: "The [{{ project_name|capitalize }}]({{ project_url }}) is a bittorrent client programmed in C++ / Qt that uses libtorrent (sometimes called libtorrent-rasterbar) by Arvid Norberg."
-project_lsio_github_repo_url: "https://github.com/linuxserver/docker-{{ project_name }}"
+project_blurb: "This fork of the LinuxServer.io image runs [qBittorrent Enhanced Edition]({{ project_url }}) using the project's static Linux builds."
+project_lsio_github_repo_url: "https://github.com/Sacmi/docker-qbittorrent"
 project_categories: "Downloaders"
 # supported architectures
 available_architectures:
   - {arch: "{{ arch_x86_64 }}", tag: "amd64-latest"}
   - {arch: "{{ arch_arm64 }}", tag: "arm64v8-latest"}
 # development version
-development_versions: true
-development_versions_items:
-  - {tag: "latest", desc: "Stable qbittorrent releases using libtorrent v2"}
-  - {tag: "libtorrentv1", desc: "Stable qbittorrent releases using libtorrent v1"}
+development_versions: false
 # container parameters
 common_param_env_vars_enabled: true
 param_container_name: "{{ project_name }}"
@@ -41,6 +38,10 @@ nonroot_supported: true
 # application setup block
 app_setup_block_enabled: true
 app_setup_block: |
+  Build locally with `docker build --pull --no-cache -t qbittorrent-enhanced:local .` and use `qbittorrent-enhanced:local` as your Compose image. On ARM64 add `-f Dockerfile.aarch64`. To select a release, pass `--build-arg QBITTORRENT_VERSION=5.3.1.10` (without the `release-` prefix). The build verifies the archive against the SHA256 digest published by GitHub.
+
+  Back up `/config` before switching clients. Test with a copy of the profile first.
+
   The web UI is at `<your-ip>:8080` and a temporary password for the `admin` user will be printed to the container log on startup.
 
   You must then change username/password in the web UI section of settings. If you do not change the password a new one will be generated every time the container starts.
@@ -60,7 +61,7 @@ app_setup_block: |
   Similarly to the WEBUI_PORT, to set the port to 6887 you need to pass -p 6887:6887, -p 6887:6887/udp and -e TORRENTING_PORT=6887 arguments to Docker.
 # init diagram
 init_diagram: |
-  "qbittorrent:latest": {
+  "qbittorrent-enhanced:latest": {
     docker-mods
     base {
       fix-attr +\nlegacy cont-init
@@ -98,9 +99,10 @@ init_diagram: |
   Base Images: {
     "baseimage-alpine:3.24"
   }
-  "qbittorrent:latest" <- Base Images
+  "qbittorrent-enhanced:latest" <- Base Images
 # changelog
 changelogs:
+  - {date: "19.12.26:", desc: "Switch to qBittorrent Enhanced Edition and verify release archive checksums."}
   - {date: "05.07.26:", desc: "Rebase to Alpine 3.24."}
   - {date: "04.05.26:", desc: "Switch to static builds for parity with libtorrentv1 branch. Rebase to Alpine 3.23."}
   - {date: "17.07.24:", desc: "Restore qbittorrent-cli as it now supports openssl 3."}

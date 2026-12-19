@@ -27,12 +27,17 @@ RUN \
     python3 && \
   echo "**** install qbittorrent ****" && \
   if [ -z ${QBITTORRENT_VERSION+x} ]; then \
-    QBITTORRENT_VERSION=$(curl -sL "https://api.github.com/repos/userdocs/qbittorrent-nox-static/releases" | \
-    jq -r 'first(.[] | select(.prerelease == true) | .tag_name)' | awk -F '-' '{print $2}'); \
+    RELEASE=latest; \
+  else \
+    RELEASE="tags/release-${QBITTORRENT_VERSION}"; \
   fi && \
-  curl -o \
-    /app/qbittorrent-nox -L \
-    "https://github.com/userdocs/qbittorrent-nox-static/releases/download/release-${QBITTORRENT_VERSION}/aarch64-qbittorrent-nox" && \
+  curl -fsSL "https://api.github.com/repos/c0re100/qBittorrent-Enhanced-Edition/releases/${RELEASE}" -o /tmp/release.json && \
+  ASSET="qbittorrent-enhanced-nox_aarch64-linux-musl_static.zip" && \
+  jq -e --arg name "${ASSET}" '.assets[] | select(.name == $name)' /tmp/release.json > /tmp/asset.json && \
+  SHA256=$(jq -er '.digest | capture("^sha256:(?<hash>[a-f0-9]{64})$").hash' /tmp/asset.json) && \
+  curl -fsSL "$(jq -r '.browser_download_url' /tmp/asset.json)" -o /tmp/qbittorrent.zip && \
+  echo "${SHA256}  /tmp/qbittorrent.zip" | sha256sum -c - && \
+  7z e /tmp/qbittorrent.zip -o/app qbittorrent-nox && \
   chmod +x /app/qbittorrent-nox && \
   echo "***** install qbitorrent-cli ****" && \
   mkdir /qbt && \
